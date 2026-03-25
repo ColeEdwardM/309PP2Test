@@ -1,0 +1,153 @@
+### ─────────────────────────────────────────
+### REGISTER
+### ─────────────────────────────────────────
+
+### Register a new user (success)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Register — duplicate email (expect 400)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "otheruser",
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Register — missing fields (expect 500)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "incomplete@example.com"
+}
+
+
+### ─────────────────────────────────────────
+### LOGIN
+### ─────────────────────────────────────────
+
+### Login with correct credentials (expect 200 + token + refreshToken)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Login — wrong password (expect 401)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "WrongPassword"
+}
+
+### Login — non-existent email (expect 401)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ghost@example.com",
+  "password": "Password123"
+}
+
+### Login — OAuth-only account has no password (expect 401 with social login message)
+### (requires a Google/GitHub user to exist with this email first)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "oauthonly@gmail.com",
+  "password": "anything"
+}
+
+
+### ─────────────────────────────────────────
+### REFRESH TOKEN
+### ─────────────────────────────────────────
+
+### Refresh — valid refresh token (expect 200 + new token)
+### Replace <refresh_token> with value from login response
+POST http://localhost:3000/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY2ODU0NCwiZXhwIjoxNzczMjczMzQ0fQ.Tjc5V63Sgmyhwer5pysFOVG6K9N6HzkWJMcjl9K5gyQ"
+}
+
+### Refresh — invalid token (expect 401)
+POST http://localhost:3000/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "this-is-not-a-valid-token"
+}
+
+### Refresh — missing token (expect 400)
+POST http://localhost:3000/api/auth/refresh
+Content-Type: application/json
+
+{}
+
+
+### ─────────────────────────────────────────
+### LOGOUT
+### ─────────────────────────────────────────
+
+### Logout — valid refresh token (expect 200)
+### Replace <refresh_token> with value from login response
+POST http://localhost:3000/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY2ODU0NCwiZXhwIjoxNzczMjczMzQ0fQ.Tjc5V63Sgmyhwer5pysFOVG6K9N6HzkWJMcjl9K5gyQ"
+}
+
+### Logout — already-deleted / invalid token (expect 400)
+POST http://localhost:3000/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY2ODU0NCwiZXhwIjoxNzczMjczMzQ0fQ.Tjc5V63Sgmyhwer5pysFOVG6K9N6HzkWJMcjl9K5gyQ"
+}
+
+### Logout — missing token (expect 400)
+POST http://localhost:3000/api/auth/logout
+Content-Type: application/json
+
+{}
+
+
+### ─────────────────────────────────────────
+### GOOGLE OAUTH
+### ─────────────────────────────────────────
+
+### Step 1: Initiate Google OAuth (opens browser redirect to Google)
+### Visit this URL in a browser — not callable directly from REST client
+GET http://localhost:3000/api/auth/google
+
+### Step 2: Simulate callback with invalid state (expect 400)
+GET http://localhost:3000/api/auth/google?code=fakecode&state=invalidstate
+
+
+### ─────────────────────────────────────────
+### GITHUB OAUTH
+### ─────────────────────────────────────────
+
+### Step 1: Initiate GitHub OAuth (opens browser redirect to GitHub)
+### Visit this URL in a browser — not callable directly from REST client
+GET http://localhost:3000/api/auth/github
+
+### Step 2: Simulate callback with invalid state (expect 400)
+GET http://localhost:3000/api/auth/github?code=fakecode&state=invalidstate

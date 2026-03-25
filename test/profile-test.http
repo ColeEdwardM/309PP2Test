@@ -1,0 +1,140 @@
+### ─────────────────────────────────────────
+### GET /api/auth/profile
+### ─────────────────────────────────────────
+
+### Register a new user (success)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Login with correct credentials (expect 200 + token + refreshToken)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "Password123"
+}
+
+### Get profile — valid token (expect 200 + user object)
+### Replace <access_token> with value from login response
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+
+### Get profile — no token (expect 401)
+GET http://localhost:3000/api/auth/profile
+
+### Get profile — invalid token (expect 401)
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer thisisnotavalidtoken
+
+
+### ─────────────────────────────────────────
+### PUT /api/auth/profile
+### ─────────────────────────────────────────
+
+### Update username only (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "username": "updateduser"
+}
+
+### Update avatarUrl only (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "avatarUrl": "https://example.com/avatar.png"
+}
+
+
+
+### Update favoriteTeamId only — valid team int (expect 200 + updated user) Should not work since we didn't add any teams yet, but we can test the validation logic for the field type
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "favoriteTeamId": 1
+}
+
+### Update all fields at once (expect 200 + updated user) Should not work since we didn't add any teams yet, but we can test the validation logic for the field type
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "username": "allupdated",
+  "avatarUrl": "https://example.com/new-avatar.png",
+  "favoriteTeamId": 1
+}
+
+### Update with no fields — no-op (expect 200, unchanged user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{}
+
+### Update username and avatarUrl together (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "username": "allupdated2",
+  "avatarUrl": "https://example.com/new2-avatar.png"
+}
+
+### Update favoriteTeamId — string instead of int (expect 400)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "favoriteTeamId": "arsenal"
+}
+
+### Update username — non-string (expect 400)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "username": 99
+}
+
+### Update avatarUrl — non-string (expect 400)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "avatarUrl": true
+}
+
+### Update — no token (expect 401)
+PUT http://localhost:3000/api/auth/profile
+Content-Type: application/json
+
+{
+  "username": "hacker"
+}
+
+### Update favoriteTeamId — non-existent team id (expect 404)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjY3NDM3OCwiZXhwIjoxNzcyNjc3OTc4fQ.KKFmfrBIdVkSdi_Tum62ERE_hqEibqW-yaCBh_5ZbJ4
+Content-Type: application/json
+
+{
+  "favoriteTeamId": 999999
+}

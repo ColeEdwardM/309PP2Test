@@ -1,0 +1,266 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+// Enums
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ReportStatus {
+  PENDING
+  DISMISSED
+  APPROVED
+}
+
+enum AppealStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuthProviderType {
+  LOCAL
+  GOOGLE
+  GITHUB
+}
+
+enum AIVerdict {
+  FLAGGED
+  REVIEW
+  SAFE
+}
+
+// Models
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String
+  email     String   @unique
+  password  String?
+  avatarUrl String?
+  favoriteTeamId Int?
+  role      Role @default(USER)
+
+  following      Follow[]      @relation("Follower")
+  followers      Follow[]      @relation("Following")
+
+  isBanned  Boolean  @default(false)
+  bannedAt  DateTime?
+  banReason String?
+
+  threads   Thread[]
+  posts     Post[]
+  votes     Vote[]
+  reports   Report[] @relation("ReporterReports")   // for reports created by this user
+  adminReports Report[] @relation("AdminReports")     // for reports handled by this user
+  appeals   Appeal[] @relation("UserAppeals")    // for appeals created by this user
+  authProviders AuthProvider[]
+  refreshTokens RefreshToken[]
+  favoriteTeam   Team? @relation("FavoriteTeamUsers", fields: [favoriteTeamId], references: [id])
+}
+
+model Follow {
+  id         Int      @id @default(autoincrement())
+  followerId Int
+  followingId Int
+  createdAt  DateTime @default(now())
+
+  follower   User @relation("Follower", fields: [followerId], references: [id])
+  following  User @relation("Following", fields: [followingId], references: [id])
+
+  @@unique([followerId, followingId])
+}
+
+model Thread {
+  id        Int      @id @default(autoincrement())
+  title     String
+  authorId  Int
+  createdAt DateTime @default(now())
+
+  opensAt   DateTime?
+  closesAt  DateTime?
+  homeSentiment Int? @default(0)
+  homePosts     Int? @default(0)
+  awaySentiment Int? @default(0)
+  awayPosts     Int? @default(0)
+
+  isHidden  Boolean  @default(false)
+
+  author    User?     @relation(fields: [authorId], references: [id])
+  tags      Tag[]
+  posts     Post[]
+  reports   Report[]
+
+  teamId Int?        // nullable = general thread if null
+  team   Team?       @relation(fields: [teamId], references: [id])
+
+  matchId Int?
+  match   Match? @relation(fields: [matchId], references: [id])
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  threadId  Int
+  authorId  Int
+  parentId  Int?       // optional parent for replies
+  createdAt DateTime @default(now())
+  sentiment Float? @default(0)
+
+  isHidden  Boolean  @default(false)
+
+  thread    Thread   @relation(fields: [threadId], references: [id])
+  author    User     @relation(fields: [authorId], references: [id])
+  parent    Post?    @relation("PostReplies", fields: [parentId], references: [id])
+  replies   Post[]   @relation("PostReplies")
+  polls     Poll[]
+
+  versions  PostVersion[]
+  reports   Report[]
+}
+
+model Team {
+  id        Int     @id @default(autoincrement())
+  name      String  @unique
+  nickname  String?
+  code      String  @unique
+  crest     String
+
+  // Relations to matches
+  homeMatches Match[] @relation("HomeTeam")
+  awayMatches Match[] @relation("AwayTeam")
+
+  threads   Thread[]
+  users     User[]  @relation("FavoriteTeamUsers")
+}
+
+model PostVersion {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  content   String
+  createdAt DateTime @default(now())
+
+  post      Post     @relation(fields: [postId], references: [id])
+}
+
+model Poll {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  question  String
+  deadline  DateTime
+  createdAt DateTime @default(now())
+  isHidden Boolean @default(false)
+
+  post     Post   @relation(fields: [postId], references: [id])
+  options   PollOption[]
+  votes Vote[]
+}
+
+model PollOption {
+  id      Int @id @default(autoincrement())
+  pollId  Int
+  text    String
+
+  poll    Poll @relation(fields: [pollId], references: [id])
+  votes   Vote[]
+}
+
+model Vote {
+  id       Int @id @default(autoincrement())
+  userId   Int
+  pollId   Int
+  optionId Int
+
+  user     User @relation(fields: [userId], references: [id])
+  poll     Poll       @relation(fields: [pollId], references: [id])
+  option   PollOption @relation(fields: [optionId], references: [id])
+
+  @@unique([userId, pollId])
+}
+
+model Report {
+  id         Int          @id @default(autoincrement())
+  reporterId Int
+  threadId   Int?
+  postId     Int?
+  adminId    Int?
+  reason     String
+  createdAt  DateTime     @default(now())
+
+  aiVerdict       AIVerdict?
+  aiScore         Float?
+  aiExplanation   String?
+  
+  status     ReportStatus @default(PENDING)
+
+  reporter   User?    @relation("ReporterReports", fields: [reporterId], references: [id])
+  admin      User?    @relation("AdminReports", fields: [adminId], references: [id])
+  thread     Thread? @relation(fields: [threadId], references: [id])
+  post       Post?   @relation(fields: [postId], references: [id])
+}
+
+model Tag {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  threads Thread[]
+}
+
+model Match {
+  id        Int      @id @default(autoincrement())
+  season    Int?
+  matchday  Int?
+  homeTeamId Int
+  awayTeamId Int
+  // score
+  winner    Int?
+  homeGoals Int?
+  awayGoals Int?
+
+  startTime DateTime
+  endTime   DateTime?
+
+  homeTeam  Team @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam  Team @relation("AwayTeam", fields: [awayTeamId], references: [id])
+
+  threads   Thread[]
+}
+
+model Appeal {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  reason    String
+  createdAt DateTime @default(now())
+  status    AppealStatus @default(PENDING)
+
+  user      User @relation("UserAppeals", fields: [userId], references: [id])
+}
+
+model AuthProvider {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  provider  AuthProviderType @default(LOCAL)
+  providerId String?
+
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerId])
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

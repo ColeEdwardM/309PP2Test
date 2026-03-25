@@ -1,0 +1,705 @@
+### List all threads
+GET http://localhost/api/threads
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+### Get a single thread by id
+GET http://localhost:3000/api/threads/380
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNzkxMywiZXhwIjoxNzc0MTMxNTEzfQ.xUoVze-08_5gWth3Zf6zrT8EYKhiMgo9m_9XEIzfEcM
+
+### Search threads by authorId
+GET http://localhost:3000/api/threads?authorId=1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNDIwNSwiZXhwIjoxNzc0MTI3ODA1fQ.q3BE0iObsmOFrvVjchXfGrxG3L-g3eJDxjGzNtyTI3k
+
+### Get all a users posts
+GET http://localhost:3000/api/users/1/posts
+Authorization: Bearer
+
+### Get all a users replies
+GET http://localhost:3000/api/users/2/replies
+Authorization: Bearer
+
+### Get all a users polls
+GET http://localhost:3000/api/users/2/polls
+Authorization: Bearer
+
+### Delete a post
+DELETE http://localhost:3000/api/posts/14
+Authorization: Bearer
+
+### Login as system
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "system@sportsdeck.com",
+  "password": "test123"
+}
+
+### Auth system profile
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+### Combination search (title + tag)
+GET http://localhost:3000/api/threads?title=Bad&tag=test
+Authorization: Bearer
+
+### Create a new general thread
+POST http://localhost:3000/api/threads/
+Authorization: Bearer
+Content-Type: application/json
+
+{
+  "title": "test Automod thread",
+  "content": "See if bad gets",
+  "tags": ["test"]
+}
+
+### Create a new team thread
+POST http://localhost:3000/api/threads/
+Authorization: Bearer
+Content-Type: application/json
+
+{
+  "title": "Team Discussion Thread",
+  "content": "Discussing strategy for the upcoming match",
+  "tags": ["strategy","team"],
+  "teamId": 2
+}
+
+### Create a new match thread
+POST http://localhost:3000/api/threads/
+Authorization: Bearer
+Content-Type: application/json
+
+{
+  "title": "Match Thread",
+  "content": "Predictions and commentary for the match",
+  "tags": ["match","discussion"],
+  "matchId": 1
+}
+
+### Delete a thread (should also delete all posts in the thread)
+DELETE http://localhost:3000/api/threads/380
+Authorization: Bearer
+
+### Delete a poll
+DELETE http://localhost:3000/api/polls/2
+Authorization: Bearer
+
+### Create a new post in a thread
+POST http://localhost:3000/api/threads/13/posts
+Authorization: Bearer
+Content-Type: application/json
+
+{
+  "content": "This is a reply to the poll thread"
+}
+
+### Create a reply to post (use parentId to specify which post you're replying to)
+POST http://localhost:3000/api/threads/381/posts
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNDIwNSwiZXhwIjoxNzc0MTI3ODA1fQ.q3BE0iObsmOFrvVjchXfGrxG3L-g3eJDxjGzNtyTI3k
+Content-Type: application/json
+
+{
+  "content": "Mod Reply to a post in the thread",
+  "parentId": 381
+}
+
+### Get all the direct replies for a post
+GET http://localhost:3000/api/posts/19/replies
+Authorization: Bearer
+
+### Get only general threads (teamId is null)
+GET http://localhost:3000/api/threads?teamId=null
+Authorization: Bearer
+Accept: application/json
+
+### Edit a post
+PATCH http://localhost:3000/api/posts/380
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNzkxMywiZXhwIjoxNzc0MTMxNTEzfQ.xUoVze-08_5gWth3Zf6zrT8EYKhiMgo9m_9XEIzfEcM
+Content-Type: application/json
+
+{
+  "content": "TESTING UPDATE OF DELETED POST"
+}
+
+### Get all versions of a post
+GET http://localhost:3000/api/posts/380/versions
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNzkxMywiZXhwIjoxNzc0MTMxNTEzfQ.xUoVze-08_5gWth3Zf6zrT8EYKhiMgo9m_9XEIzfEcM
+
+
+### Edit a thread
+PATCH http://localhost:3000/api/threads/18
+Authorization: Bearer
+Content-Type: application/json
+
+{
+  "title": "Testing edit system thread"
+}
+
+### Edit a poll
+PATCH http://localhost:3000/api/polls/2
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNzkxMywiZXhwIjoxNzc0MTMxNTEzfQ.xUoVze-08_5gWth3Zf6zrT8EYKhiMgo9m_9XEIzfEcM
+Content-Type: application/json
+
+{
+  "question": "Updated question: Who will score first?",
+  "deadline": "2026-03-10T23:59:59.000Z"
+}
+
+### Hard delete a post (should also delete all replies)
+DELETE http://localhost:3000/api/posts/35/hard
+Authorization: Bearer
+
+### Hard delete a thread (should also delete all posts in the thread)
+DELETE http://localhost:3000/api/threads/381/hard
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDEyNDIwNSwiZXhwIjoxNzc0MTI3ODA1fQ.q3BE0iObsmOFrvVjchXfGrxG3L-g3eJDxjGzNtyTI3k
+
+
+### Hard delete a poll (should also delete all votes)
+DELETE http://localhost:3000/api/polls/3/hard
+Authorization: Bearer
+
+### Get default matches (recent + upcoming)
+GET http://localhost:3000/api/matches
+
+
+
+### Create a Poll for a given POST number
+POST http://localhost:3000/api/threads/379/polls
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+Content-Type: application/json
+
+{
+  "question": "test poll",
+  "deadline": "2027-03-15T23:59:59.000Z",
+  "options": [
+    "Player z",
+    "Player x",
+    "Player y"
+  ]
+}
+
+### Get poll results
+GET http://localhost:3000/api/polls/3/results
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+### Cast a new vote in poll
+POST http://localhost:3000/api/polls/3/vote
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+Content-Type: application/json
+
+{
+  "optionId": 9
+}
+
+### Report a post
+POST http://localhost:3000/api/reports/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+Content-Type: application/json
+
+{
+  "postId": 379,
+  "reason": "Inappropriate language"
+}
+
+### Report a thread
+POST http://localhost:3000/api/reports/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+Content-Type: application/json
+
+{
+  "threadId": 379,
+  "reason": "Spam content"
+}
+
+
+### Get queue of pending reports (admin only)
+GET http://localhost:3000/api/admin/reports/queue
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+
+### Dismiss a report (admin only)
+PATCH http://localhost:3000/api/admin/reports/2/dismiss
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+
+### Dismiss all reports for a post (admin only)
+PATCH http://localhost:3000/api/admin/reports/dismiss-all?postId=379
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+
+### Dismiss all reports for a thread (admin only)
+PATCH http://localhost:3000/api/admin/reports/dismiss-all?threadId=99
+
+### Approve a report and hide the content (admin only)
+PATCH http://localhost:3000/api/admin/reports/12/approve
+
+### Get all reports for a specific user (admin only)
+GET http://localhost:3000/api/admin/reports/user/2
+
+### Ban a user (admin only)
+PATCH http://localhost:3000/api/admin/users/2/ban
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+Content-Type: application/json
+
+{
+  "reason": "Spamming inappropriate content"
+}
+
+### Unban a user (admin only)
+PATCH http://localhost:3000/api/admin/users/2/unban
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+
+
+### Submit a ban appeal
+POST http://localhost:3000/api/users/1/appeals
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+{
+  "reason": "I believe my ban was a misunderstanding. Please review."
+}
+
+### Approve an appeal (admin only)
+PATCH http://localhost:3000/api/admin/appeals/6
+Content-Type: application/json
+
+{
+  "action": "approve",
+  "adminReason": "After review, user ban was unjustified."
+}
+
+### Reject an appeal (admin only)
+PATCH http://localhost:3000/api/admin/appeals/4
+Content-Type: application/json
+
+{
+  "action": "reject",
+  "adminReason": "User repeatedly violated community rules."
+}
+
+### Get all pending appeals (admin only)
+GET http://localhost:3000/api/admin/appeals/pending
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+
+### Get all appeals (admin only)
+GET http://localhost:3000/api/admin/appeals/all
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3NDE4OTgzMSwiZXhwIjoxNzc0MTkzNDMxfQ.jwCbOzF5aW0FhYu8bXNcUEqJRqhKBg582PNjaEU2eQ8
+
+
+
+
+
+# ============================================================
+# AUTH - Register / Login / Logout
+# ============================================================
+
+### Register with email and password (expect 201)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "password123",
+  "username": "testuser"
+}
+
+### Register with email and password (expect 201)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser2@example.com",
+  "password": "password123",
+  "username": "testuser2"
+}
+
+### Register with duplicate email (expect 409)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "password123",
+  "username": "testuser2"
+}
+
+### Register with missing password (expect 400)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "nopw@example.com"
+}
+
+### Register with short password (expect 400)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "short@example.com",
+  "password": "123"
+}
+
+### Login with correct credentials (expect 200 + token + refreshToken)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser2@example.com",
+  "password": "password123"
+}
+
+### Login with wrong password (expect 401)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "wrongpassword"
+}
+
+### Login with non-existent email (expect 401)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@example.com",
+  "password": "password123"
+}
+
+### Logout with valid refresh token (expect 200)
+POST http://localhost:3000/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzczMzQxNzE5fQ.Ci_xjl2J5ogd2drbVVxQmPTKetmUOGglTSXt1pH0jnY"
+}
+
+### Logout with invalid refresh token (expect 400)
+POST http://localhost:3000/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "invalid_token_that_does_not_exist"
+}
+
+### Logout with missing refresh token (expect 400)
+POST http://localhost:3000/api/auth/logout
+Content-Type: application/json
+
+{}
+
+### Initiate Google OAuth (open in browser)
+GET http://localhost:3000/api/auth/google
+
+### Initiate GitHub OAuth (open in browser)
+GET http://localhost:3000/api/auth/github
+
+
+# ============================================================
+# PROFILE - View and Edit
+# ============================================================
+
+### Get own profile (expect 200 + full profile with email)
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get own profile without token (expect 401)
+GET http://localhost:3000/api/auth/profile
+
+### Update username only (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "username": "newusername"
+}
+
+### Update avatarUrl only (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "avatarUrl": "https://example.com/avatar.jpg"
+}
+
+### Update favoriteTeam only (expect 200 + updated user with team)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "favoriteTeamId": 1
+}
+
+### Update username and avatarUrl together (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "username": "allupdated",
+  "avatarUrl": "https://example.com/new-avatar.png"
+}
+
+### Update all fields together (expect 200 + updated user)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "username": "completeupdated",
+  "avatarUrl": "https://example.com/complete-avatar.png",
+  "favoriteTeamId": 1
+}
+
+### Update with invalid favoriteTeamId that does not exist (expect 404)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "favoriteTeamId": 99999
+}
+
+### Update with invalid avatarUrl type (expect 400)
+PUT http://localhost:3000/api/auth/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "avatarUrl": 12345
+}
+
+### Update profile without token (expect 401)
+PUT http://localhost:3000/api/auth/profile
+Content-Type: application/json
+
+{
+  "username": "hacker"
+}
+
+
+# ============================================================
+# PUBLIC USER PROFILE - Visitor view
+# ============================================================
+
+### View public profile of user 1 (expect 200 + public fields only)
+GET http://localhost:3000/api/users/1/profile
+
+### View public profile of user 2
+GET http://localhost:3000/api/users/2/profile
+
+### View public profile of user 3
+GET http://localhost:3000/api/users/3/profile
+
+### View public profile of non-existent user (expect 404)
+GET http://localhost:3000/api/users/99999/profile
+
+### View public profile with invalid id (expect 400)
+GET http://localhost:3000/api/users/notanumber
+
+
+# ============================================================
+# ACTIVITY CHART - Visitor view
+# ============================================================
+
+### Get activity for user 1 - default last 30 days (expect 200 + activity array)
+GET http://localhost:3000/api/users/1/activity
+
+### Get activity for user 1 - custom date range (expect 200)
+GET http://localhost:3000/api/users/1/activity?from=2024-01-01&to=2024-12-31
+
+### Get activity for user 1 - last 7 days
+GET http://localhost:3000/api/users/1/activity?from=2026-02-26&to=2026-03-05
+
+### Get activity for user 1 - single day
+GET http://localhost:3000/api/users/1/activity?from=2026-03-01&to=2026-03-01
+
+### Get activity with invalid date range - from after to (expect 400)
+GET http://localhost:3000/api/users/1/activity?from=2026-12-31&to=2026-01-01
+
+### Get activity with invalid date format (expect 400)
+GET http://localhost:3000/api/users/1/activity?from=notadate&to=alsonotadate
+
+### Get activity for non-existent user (expect 404)
+GET http://localhost:3000/api/users/99999/activity
+
+
+# ============================================================
+# FOLLOW / UNFOLLOW
+# ============================================================
+
+### Follow user 2 as user 1 (expect 201)
+POST http://localhost:3000/api/users/1/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsImlhdCI6MTc3MjczODk1MiwiZXhwIjoxNzcyNzQyNTUyfQ.Qg5bDho3Oe9q_JieYTIu4EPIrS5--8bB2bFnllql2d4
+### Follow user 2 again - already following (expect 409)
+POST http://localhost:3000/api/users/2/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Follow yourself (expect 400)
+POST http://localhost:3000/api/users/1/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Follow non-existent user (expect 404)
+POST http://localhost:3000/api/users/99999/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Follow without token (expect 401)
+POST http://localhost:3000/api/users/2/follow
+
+### Unfollow user 2 as user 1 (expect 200)
+DELETE http://localhost:3000/api/users/2/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Unfollow user you are not following (expect 404)
+DELETE http://localhost:3000/api/users/3/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Unfollow without token (expect 401)
+DELETE http://localhost:3000/api/users/2/follow
+
+
+# ============================================================
+# FOLLOWERS / FOLLOWING LISTS
+# ============================================================
+
+### Get my followers list (expect 200 + sorted by createdAt desc)
+GET http://localhost:3000/api/users/1/follow/followers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get my followers without token (expect 401)
+GET http://localhost:3000/api/users/2/follow/followers
+
+### Get users I am following (expect 200 + sorted by createdAt desc)
+GET http://localhost:3000/api/users/3/follow/followings
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get following list without token (expect 401)
+GET http://localhost:3000/api/users/1/follow/followings
+
+### Follow user 2 again to set up for unfollow test
+POST http://localhost:3000/api/users/1/follow
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Remove a follower (expect 200)
+DELETE http://localhost:3000/api/users/1/follow/followers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "followerId": 3
+}
+
+### Remove a follower that is not following you (expect 404)
+DELETE http://localhost:3000/api/users/1/follow/followers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "followerId": 99999
+}
+
+### Remove a follower with invalid followerId type (expect 400)
+DELETE http://localhost:3000/api/users/1/follow/followers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "followerId": "notanumber"
+}
+
+### Remove yourself as follower (expect 400)
+DELETE http://localhost:3000/api/users/1/follow/followers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+Content-Type: application/json
+
+{
+  "followerId": 1
+}
+
+### Remove follower without token (expect 401)
+DELETE http://localhost:3000/api/users/1/follow/followers
+Content-Type: application/json
+
+{
+  "followerId": 2
+}
+
+
+# ============================================================
+# PERSONALIZED FEED
+# ============================================================
+
+### Get my feed - default (expect 200 + grouped feed + teamActivity)
+GET http://localhost:3000/api/users/1/feed
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get my feed - page 1 limit 10
+GET http://localhost:3000/api/users/1/feed?page=1&limit=10
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get my feed - page 2
+GET http://localhost:3000/api/users/1/feed?page=2&limit=10
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get my feed - max limit 50
+GET http://localhost:3000/api/users/1/feed?limit=50
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc3MjczNjkxOSwiZXhwIjoxNzcyNzQwNTE5fQ.CrNTBfVQeXMZhRJAWodnO4aUMtGs36f7ENGnvRRT8T8
+
+### Get feed without token (expect 401)
+GET http://localhost:3000/api/users/1/feed
+
+
+# ============================================================
+# Testing Error cases
+# ============================================================
+
+### Missing content
+POST http://localhost:3000/api/threads/1/posts
+Content-Type: application/json
+
+{
+  "authorId": 2,
+  "content": ""
+}
+
+### Thread does not exist
+POST http://localhost:3000/api/threads/999/posts
+Content-Type: application/json
+
+{
+  "authorId": 2,
+  "content": "Trying to post in a non-existent thread"
+}
+
+### Unauth edit of a post
+PATCH http://localhost:3000/api/posts/7
+Content-Type: application/json
+
+{
+  "authorId": 2,
+  "content": "TESTING UPDATE OF POST 5"
+}
+
+### Attempt to create a thread for both team and match (should fail)
+POST http://localhost:3000/api/threads/
+Content-Type: application/json
+
+{
+  "title": "Invalid Thread",
+  "content": "This should fail because both team and match are set",
+  "authorId": 1,
+  "tags": ["invalid","error"],
+  "teamId": 2,
+  "matchId": 5
+}
+
+### Dismis reports for a post and thread at the same time (should fail)
+PATCH http://localhost:3000/api/admin/reports/dismiss-all?threadId=17&postId=36

@@ -1,0 +1,1278 @@
+{
+  "info": {
+    "name": "Sports Forum API",
+    "_postman_id": "forum-api-collection",
+    "description": "Postman collection for SportsDeck backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",       "value": "http://localhost:3000" },
+    { "key": "accessToken",   "value": "", "description": "Auto-set by Login request" },
+    { "key": "refreshToken",  "value": "", "description": "Auto-set by Login request" },
+    { "key": "userId",        "value": "1", "description": "The logged-in user's own ID" },
+    { "key": "targetUserId",  "value": "2", "description": "Another user's ID (for follow, profile, activity)" }
+  ],
+  "item": [
+    {
+      "name": "Threads",
+      "description": "Endpoints for creating, retrieving, searching, editing, and deleting forum threads.",
+      "item": [
+        {
+          "name": "List all threads",
+          "request": {
+            "method": "GET",
+            "description": "Returns all non-hidden threads and their and the posts directly connected to them use teamId=null to get all general threads",
+            "url": "{{baseUrl}}/api/threads"
+          }
+        },
+        {
+          "name": "List threads as ADMIN",
+          "request": {
+            "method": "GET",
+            "description": "Returns all threads including hidden ones. Requires role=ADMIN query parameter.",
+            "url": "{{baseUrl}}/api/threads?role=ADMIN"
+          }
+        },
+        {
+          "name": "Get thread by ID",
+          "request": {
+            "method": "GET",
+            "description": "Attempt to view a non-hidden thread with a specific id",
+            "url": "{{baseUrl}}/api/threads/19"
+          }
+        },
+        {
+          "name": "Get thread by ID as ADMIN",
+          "request": {
+            "method": "GET",
+            "description": "Allows you to view hidden threads by id",
+            "url": "{{baseUrl}}/api/threads/19?role=ADMIN"
+          }
+        },
+        {
+          "name": "Search threads by title",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all non-hidden threads who title includes the given words",
+            "url": "{{baseUrl}}/api/threads?title=Bad"
+          }
+        },
+        {
+          "name": "Search threads by title as ADMIN",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all threads who title includes the given words",
+            "url": "{{baseUrl}}/api/threads?title=Bad&role=ADMIN"
+          }
+        },
+        {
+          "name": "Search threads by author",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all non-hidden threads with specific authorId",
+            "url": "{{baseUrl}}/api/threads?authorId=1"
+          }
+        },
+        {
+          "name": "Search threads by author as ADMIN",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all threads with specific authorId",
+            "url": "{{baseUrl}}/api/threads?authorId=1&role=ADMIN"
+          }
+        },
+        {
+          "name": "Search threads by tag",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all non-hidden threads who have a given tag",
+            "url": "{{baseUrl}}/api/threads?tag=test"
+          }
+        },
+        {
+          "name": "Search threads by combination search",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all non-hidden threads who meet a combination of criteria",
+            "url": "{{baseUrl}}/api/threads?title=Bad&tag=test"
+          }
+        },
+        {
+          "name": "Search threads by combination search as ADMIN",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all threads who meet a combination of criteria",
+            "url": "{{baseUrl}}/api/threads?title=Bad&tag=test&role=ADMIN"
+          }
+        },
+        {
+          "name": "Search threads by tag as ADMIN",
+          "request": {
+            "method": "GET",
+            "description": "Gives list of all threads who have a given tag",
+            "url": "{{baseUrl}}/api/threads?tag=test&role=ADMIN"
+          }
+        },
+        {
+          "name": "Create general thread",
+          "request": {
+            "method": "POST",
+            "description": "Create a thread in the general forum (not tied to team or match)",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/threads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"test Automod thread\",\n  \"content\": \"See if bad gets\",\n  \"authorId\": 1,\n  \"tags\": [\"test\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Create team thread",
+          "request": {
+            "method": "POST",
+            "description": "Create a thread in a specific teams disscusion",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Team Discussion Thread\",\n  \"content\": \"Discussing strategy for the upcoming match\",\n  \"authorId\": 1,\n  \"tags\": [\"strategy\",\"team\"],\n  \"teamId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Create match thread",
+          "request": {
+            "method": "POST",
+            "description": "Create a thread for a specific match",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Match Thread\",\n  \"content\": \"Predictions and commentary for the match\",\n  \"authorId\": 1,\n  \"tags\": [\"match\",\"discussion\"],\n  \"matchId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Edit thread",
+          "request": {
+            "method": "PATCH",
+            "description": "Edit the content of a thread, requires ownership/admin status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads/18",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 1,\n  \"title\": \"Testing edit system thread\"\n}"
+            }
+          }
+        },
+        {
+        "name": "Auto-create match thread",
+        "request": {
+            "method": "POST",
+            "description": "Automatically creates a discussion thread for a specific match, including the initial post content.",
+            "header": [
+            {
+                "key": "Content-Type",
+                "value": "application/json"
+            }
+            ],
+            "body": {
+            "mode": "raw",
+            "raw": "{\n  \"title\": \"New Discussion for Match 1\",\n  \"initialPostContent\": \"Welcome to the discussion for this match!\"\n}"
+            },
+            "url": {
+            "raw": "{{baseUrl}}/api/matches/{{matchId}}/thread",
+            "host": ["{{baseUrl}}"],
+            "path": ["api", "matches", "{{matchId}}", "thread"]
+            }
+        }
+        },
+        {
+          "name": "Hard delete thread",
+          "request": {
+            "method": "DELETE",
+            "description": "Remove a thread from the database requires ownership/admin status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads/19/hard",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete thread",
+          "request": {
+            "method": "DELETE",
+            "description": "soft-delets a thread, causing it to be hidden, needs admin status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads/19",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 3\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Posts",
+      "description": "Endpoints for creating, retrieving, searching, editing, and deleting forum posts.",
+      "item": [
+        {
+          "name": "Create post in thread",
+          "request": {
+            "method": "POST",
+            "description": "Create a new post in a given thread",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads/13/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 1,\n  \"content\": \"This is a reply to the poll thread\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create reply to post",
+          "request": {
+            "method": "POST",
+            "description": "Create a post that responds to another thread",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads/19/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 1,\n  \"content\": \"Mod Reply to a post in the thread\",\n  \"parentId\": 31\n}"
+            }
+          }
+        },
+        {
+          "name": "Get replies to post",
+          "request": {
+            "method": "GET",
+            "description": "Get all the replies to a specific post",
+            "url": "{{baseUrl}}/api/posts/19/replies"
+          }
+        },
+        {
+        "name": "Get all versions of a post",
+        "request": {
+            "method": "GET",
+            "description": "Fetch all historical versions of a specific post.",
+            "url": {
+            "raw": "{{baseUrl}}/api/posts/{{postId}}/versions",
+            "host": ["{{baseUrl}}"],
+            "path": ["api", "posts", "{{postId}}", "versions"]
+            }
+        }
+        },
+        {
+          "name": "Edit post",
+          "request": {
+            "method": "PATCH",
+            "description": "Edits the content of a post, needs ownership/admin status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/posts/30",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 1,\n  \"content\": \"TESTING UPDATE OF POST\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete post",
+          "request": {
+            "method": "DELETE",
+            "description": "Soft-delete a post hiding it, requires admin status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/posts/14",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Hard delete post",
+          "request": {
+            "method": "DELETE",
+            "description": "Remove post from database, requires ownership/admin status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/posts/35/hard",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 3\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Polls",
+      "description": "Endpoints for creating, retrieving, searching, editing, and deleting polls.",
+      "item": [
+        {
+          "name": "Create poll",
+          "request": {
+            "method": "POST",
+            "description": "Create a poll on a specific post, poll creator must own that post",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/threads/30/polls?role=ADMIN",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": 1,\n  \"question\": \"test poll\",\n  \"deadline\": \"2027-03-15T23:59:59.000Z\",\n  \"options\": [\"Player z\",\"Player x\",\"Player y\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Vote in poll",
+          "request": {
+            "method": "POST",
+            "description": "Votes in specific poll for specific option, if they already voted in that poll then it changes their answer",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/polls/13/vote",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"optionId\": 40\n}"
+            }
+          }
+        },
+        {
+          "name": "Get poll results",
+          "request": {
+            "method": "GET",
+            "description": "Get the current results of a poll and their last choice, if they participated in that poll",
+            "url": "{{baseUrl}}/api/polls/13/results?userId=3"
+          }
+        },
+        {
+      "name": "Delete Poll",
+      "request": {
+        "method": "DELETE",
+        "description": "Soft deletes a poll. The poll remains in the database but is marked as hidden.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+            "url": {
+            "raw": "{{baseUrl}}/api/polls/{{pollId}}",
+            "host": ["{{baseUrl}}"],
+            "path": ["api", "polls", "{{pollId}}"]
+            },
+            "body": {
+            "mode": "raw",
+            "raw": "{\n  \"authorId\": {{authorId}}\n}"
+            }
+        }
+        },
+        {
+      "name": "Hard Delete Poll",
+      "request": {
+        "method": "DELETE",
+        "description": "Hard deletes a poll. The poll and all associated votes are permanently removed.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/polls/{{pollId}}/hard",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "polls", "{{pollId}}", "hard"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"authorId\": {{authorId}}\n}"
+        }
+      }
+    }
+      ]
+    },
+    {
+      "name": "Reports",
+      "description": "Endpoints for reporting inapproriate content",
+      "item": [
+        {
+          "name": "Report post",
+          "request": {
+            "method": "POST",
+            "description": "Create a report for a specific post",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reporterId\": 2,\n  \"postId\": 29,\n  \"reason\": \"Inappropriate language\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Report thread",
+          "request": {
+            "method": "POST",
+            "description": "Create a report for a specific thread",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/reports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reporterId\": 3,\n  \"threadId\": 24,\n  \"reason\": \"Spam content\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Moderation",
+      "description": "Endpoints for allowing admins to moderate the forums",
+      "item": [
+        {
+          "name": "Get report queue",
+          "request": {
+            "method": "GET",
+            "description": "Gets a queue of all pending reports sorted by sorted by AI-generated verdicts and the number of user reports",
+            "url": "{{baseUrl}}/api/admin/reports/queue"
+          }
+        },
+        {
+          "name": "Approve report",
+          "request": {
+            "method": "PATCH",
+            "description": "Approve a report and soft-delete content that was reported",
+            "url": "{{baseUrl}}/api/admin/reports/12/approve"
+          }
+        },
+        {
+          "name": "Dismiss report",
+          "request": {
+            "method": "PATCH",
+            "description": "Dismiss a report removing it from pending queue",
+            "url": "{{baseUrl}}/api/admin/reports/99/dismiss"
+          }
+        },
+        {
+        "name": "Dismiss all reports for a post",
+        "request": {
+            "method": "PATCH",
+             "description": "Dismiss all pending reports associated with a specific post. Replace {{postId}} with the post's ID",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+            "raw": "{{baseUrl}}/api/admin/reports/dismiss-all?postId={{postId}}",
+            "host": ["{{baseUrl}}"],
+            "path": ["api","admin","reports","dismiss-all"],
+            "query": [
+                { "key": "postId", "value": "{{postId}}" }
+            ]
+            }
+        }
+        },
+        {
+            "name": "Dismiss all reports for a thread",
+            "request": {
+                "method": "PATCH",
+                "description": "Dismiss all pending reports associated with a specific thread. Replace {{threadId}} with the thread's ID",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "url": {
+                "raw": "{{baseUrl}}/api/admin/reports/dismiss-all?threadId={{threadId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api","admin","reports","dismiss-all"],
+                "query": [
+                    { "key": "threadId", "value": "{{threadId}}" }
+                ]
+                }
+            }
+            },
+            {
+            "name": "Get all reports for a user",
+            "request": {
+                "method": "GET",
+                "description": "Retrieve all reports submitted against content created by a specific user. Replace {{userId}} with the user's ID",
+                "url": {
+                "raw": "{{baseUrl}}/api/admin/reports/user/{{userId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api","admin","reports","user","{{userId}}"]
+                }
+            }
+            },
+        {
+          "name": "Ban user",
+          "request": {
+            "method": "PATCH",
+            "description": "Ban a user preventing them from taking most actions and removing their admin status if they had it",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/2/ban",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adminId\": 3,\n  \"reason\": \"Spamming inappropriate content\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Unban user",
+          "request": {
+            "method": "PATCH",
+            "description": "Remove the ban on a user allowing them to create posts and threads again",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/2/unban",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adminId\": 3\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+  "name": "Appeals",
+  "description": "Endpoints related to ban appeals. Users may submit appeals when banned, and administrators review, approve, or reject them",
+  "item": [
+    {
+      "name": "Submit Ban Appeal",
+      "request": {
+        "method": "POST",
+        "description": "Allows a banned user to submit an appeal requesting their ban be reviewed by administrators",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userId}}/appeals",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{userId}}", "appeals"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"I believe my ban was a misunderstanding. Please review.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Pending Appeals",
+      "request": {
+        "method": "GET",
+        "description": "Returns all appeals awaiting administrative review",
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/appeals/pending",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "appeals", "pending"]
+        }
+      }
+    },
+    {
+      "name": "Get All Appeals",
+      "request": {
+        "method": "GET",
+        "description": "Returns all appeals including pending, approved, and rejected ones",
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/appeals/all",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "appeals", "all"]
+        }
+      }
+    },
+    {
+      "name": "Approve Appeal",
+      "request": {
+        "method": "PATCH",
+        "description": "Approves an appeal and removes the user's ban",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/appeals/{{appealId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "appeals", "{{appealId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"approve\",\n  \"adminReason\": \"After review, user ban was unjustified.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Reject Appeal",
+      "request": {
+        "method": "PATCH",
+        "description": "Rejects an appeal and keeps the user banned",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/appeals/{{appealId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "appeals", "{{appealId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"reject\",\n  \"adminReason\": \"User repeatedly violated community rules.\"\n}"
+        }
+      }
+    }
+  ]
+    },
+    {
+      "name": "User Content",
+      "description": "Endpoints to fetch all posts, replies, and polls of a specific user.",
+      "item": [
+        {
+          "name": "Get all user posts",
+          "request": {
+            "method": "GET",
+            "description": "Fetch all posts created by a specific user. Admins can view all posts including hidden ones.",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/posts?role=ADMIN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{userId}}", "posts"],
+              "query": [
+                { "key": "role", "value": "ADMIN" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get all user replies",
+          "request": {
+            "method": "GET",
+            "description": "Fetch all replies (posts with parentId) made by a specific user.",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/replies",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{userId}}", "replies"]
+            }
+          }
+        },
+        {
+          "name": "Get all user polls",
+          "request": {
+            "method": "GET",
+            "description": "Fetch all polls created by a specific user. Hidden polls may be filtered depending on role.",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/polls",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{userId}}", "polls"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "description": "Authentication endpoints: register, login, logout, token refresh, OAuth (Google/GitHub), and profile management. The Login request automatically saves accessToken and refreshToken to collection variables — all subsequent authenticated requests use {{accessToken}} without manual copy-paste.",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "description": "Create a new local account with username, email, and password. Returns a success message on 200.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","register"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"testuser@example.com\",\n  \"password\": \"Password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.token) { pm.collectionVariables.set('accessToken', res.token); console.log('accessToken saved'); }",
+                "if (res.refreshToken) { pm.collectionVariables.set('refreshToken', res.refreshToken); console.log('refreshToken saved'); }"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "description": "Log in with email and password. On success (200) the Tests script automatically stores accessToken and refreshToken into collection variables for use by all other requests.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","login"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"testuser@example.com\",\n  \"password\": \"Password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login — wrong password (expect 401)",
+          "request": {
+            "method": "POST",
+            "description": "Attempt login with an incorrect password. Expects 401.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","login"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"testuser@example.com\",\n  \"password\": \"WrongPassword\"\n}" }
+          }
+        },
+        {
+          "name": "Login — OAuth-only account (expect 401)",
+          "request": {
+            "method": "POST",
+            "description": "Attempt to log in with a password for a Google/GitHub account (no password set). Returns 401 with a social-login redirect message.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","login"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"oauthonly@gmail.com\",\n  \"password\": \"anything\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.token) { pm.collectionVariables.set('accessToken', res.token); console.log('accessToken refreshed'); }"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "description": "Exchange {{refreshToken}} for a new access token (1 h). The Tests script automatically updates {{accessToken}} on success.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","refresh"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "description": "Invalidate {{refreshToken}}, ending the session. The refresh token is deleted from the database.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","logout"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        },
+        {
+          "name": "Google OAuth — Initiate (open in browser)",
+          "request": {
+            "method": "GET",
+            "description": "Initiates the Google OAuth 2.0 flow. Open this URL in a browser — it redirects to Google's consent screen. After approval, the server exchanges the code for tokens and redirects the browser to the frontend with accessToken and refreshToken in the query string.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/google",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","google"]
+            }
+          }
+        },
+        {
+          "name": "Google OAuth — Invalid State (expect 400)",
+          "request": {
+            "method": "GET",
+            "description": "Simulates a Google callback with a forged CSRF state. Expects 400 Invalid state, demonstrating CSRF protection is active.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/google?code=fakecode&state=invalidstate",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","google"],
+              "query": [{ "key": "code", "value": "fakecode" }, { "key": "state", "value": "invalidstate" }]
+            }
+          }
+        },
+        {
+          "name": "GitHub OAuth — Initiate (open in browser)",
+          "request": {
+            "method": "GET",
+            "description": "Initiates the GitHub OAuth flow. Open this URL in a browser — it redirects to GitHub's authorization page. After approval the server exchanges the code for tokens and redirects to the frontend.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/github",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","github"]
+            }
+          }
+        },
+        {
+          "name": "GitHub OAuth — Invalid State (expect 400)",
+          "request": {
+            "method": "GET",
+            "description": "Simulates a GitHub callback with a forged CSRF state. Expects 400 Invalid state.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/github?code=fakecode&state=invalidstate",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","github"],
+              "query": [{ "key": "code", "value": "fakecode" }, { "key": "state", "value": "invalidstate" }]
+            }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "description": "Returns the authenticated user's profile: id, email, username, avatarUrl, favoriteTeamId. Uses {{accessToken}} set by Login.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            }
+          }
+        },
+        {
+          "name": "Get My Profile — no token (expect 401)",
+          "request": {
+            "method": "GET",
+            "description": "Fetch profile without an Authorization header. Expects 401 Unauthorized.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            }
+          }
+        },
+        {
+          "name": "Update My Profile — username",
+          "request": {
+            "method": "PUT",
+            "description": "Update only the username. All fields are optional — only provided fields are changed.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newusername\"\n}" }
+          }
+        },
+        {
+          "name": "Update My Profile — avatarUrl",
+          "request": {
+            "method": "PUT",
+            "description": "Update the profile picture URL.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"avatarUrl\": \"https://example.com/avatar.png\"\n}" }
+          }
+        },
+        {
+          "name": "Update My Profile — favoriteTeamId",
+          "request": {
+            "method": "PUT",
+            "description": "Set the authenticated user's favourite team by team ID (integer). Returns 404 if the team ID does not exist.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"favoriteTeamId\": 1\n}" }
+          }
+        },
+        {
+          "name": "Update My Profile — all fields",
+          "request": {
+            "method": "PUT",
+            "description": "Update username, avatarUrl, and favoriteTeamId in a single request.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"allupdated\",\n  \"avatarUrl\": \"https://example.com/new-avatar.png\",\n  \"favoriteTeamId\": 1\n}" }
+          }
+        },
+        {
+          "name": "Update My Profile — invalid favoriteTeamId type (expect 400)",
+          "request": {
+            "method": "PUT",
+            "description": "Pass a string instead of an integer for favoriteTeamId. Expects 400 validation error.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"favoriteTeamId\": \"arsenal\"\n}" }
+          }
+        },
+        {
+          "name": "Update My Profile — non-existent team (expect 404)",
+          "request": {
+            "method": "PUT",
+            "description": "Pass a valid integer that matches no team. Expects 404 Favorite team not found.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"favoriteTeamId\": 999999\n}" }
+          }
+        },
+        {
+          "name": "Update My Profile — no token (expect 401)",
+          "request": {
+            "method": "PUT",
+            "description": "Attempt to update profile without authentication. Expects 401 Unauthorized.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","auth","profile"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"hacker\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matches",
+      "description": "Endpoints to fetch match data and team standings.",
+      "item": [
+        {
+          "name": "Get recent and upcoming match data",
+          "request": {
+            "method": "GET",
+            "description": "Returns recent and upcoming matches by default.",
+            "url": "{{baseUrl}}/api/matches"
+          }
+        },
+        {
+          "name": "Get matches by matchday",
+          "request": {
+            "method": "GET",
+            "description": "Get matches on a specific matchday in the current season.",
+            "url": "{{baseUrl}}/api/matches?matchday=29"
+          }
+        },
+        {
+          "name": "Get matches by matchday and season",
+          "request": {
+            "method": "GET",
+            "description": "Get matches on a specific matchday and season.",
+            "url": "{{baseUrl}}/api/matches?matchday=29&season=2025"
+          }
+        },
+        {
+          "name": "Get standings table",
+          "request": {
+            "method": "GET",
+            "description": "Returns the current team standings table.",
+            "url": "{{baseUrl}}/api/standings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Social & Community",
+      "description": "Public user profiles, activity charts, follow/unfollow, personalized feed, and followers/following management. Authenticated requests use {{accessToken}} (auto-set by Login). {{targetUserId}} = the other user you interact with; {{userId}} = your own ID.",
+      "item": [
+        {
+          "name": "Get User Public Profile",
+          "request": {
+            "method": "GET",
+            "description": "Returns a public profile for any user: username, avatarUrl, favoriteTeam, follower/following counts, latest 10 threads, latest 20 posts, and latest 20 replies. No authentication required — accessible by visitors.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/profile",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","profile"]
+            }
+          }
+        },
+        {
+          "name": "Get User Activity Chart — custom range",
+          "request": {
+            "method": "GET",
+            "description": "Returns a day-by-day activity breakdown (posts, replies, total) for a given date range. No authentication required. Each day includes: date, posts count, replies count, total count.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/activity?from=2025-01-01&to=2025-12-31",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","activity"],
+              "query": [
+                { "key": "from", "value": "2025-01-01", "description": "Start date YYYY-MM-DD" },
+                { "key": "to",   "value": "2025-12-31", "description": "End date YYYY-MM-DD" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User Activity Chart — last 30 days (default)",
+          "request": {
+            "method": "GET",
+            "description": "Fetches activity without specifying dates; defaults to the last 30 days.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/activity",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","activity"]
+            }
+          }
+        },
+        {
+          "name": "Follow User",
+          "request": {
+            "method": "POST",
+            "description": "Follow the user identified by {{targetUserId}}. Requires authentication. Returns 201 on success, 409 if already following, 400 if attempting to follow yourself.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow"]
+            }
+          }
+        },
+        {
+          "name": "Unfollow User",
+          "request": {
+            "method": "DELETE",
+            "description": "Unfollow the user identified by {{targetUserId}}. Requires authentication. Returns 404 if you are not currently following that user.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow"]
+            }
+          }
+        },
+        {
+          "name": "Follow User — self follow (expect 400)",
+          "request": {
+            "method": "POST",
+            "description": "Attempt to follow your own account. Expects 400. Uses {{userId}} as the target to trigger the self-follow guard.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/follow",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","follow"]
+            }
+          }
+        },
+        {
+          "name": "Follow User — no token (expect 401)",
+          "request": {
+            "method": "POST",
+            "description": "Attempt to follow without authentication. Expects 401 Unauthorized.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow"]
+            }
+          }
+        },
+        {
+          "name": "Get My Feed",
+          "request": {
+            "method": "GET",
+            "description": "Returns the personalized feed for the authenticated user. The URL id must match the JWT user (returns 403 otherwise). Feed contains: grouped posts/replies from followed users (by thread), grouped replies to the user's own posts (by post), plus favourite-team threads and recent match scores.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/feed?page=1&limit=20",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","feed"],
+              "query": [
+                { "key": "page",  "value": "1",  "description": "Page number (1-based)" },
+                { "key": "limit", "value": "20", "description": "Items per page (max 50)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Feed — page 2",
+          "request": {
+            "method": "GET",
+            "description": "Fetch the second page of the personalized feed.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/feed?page=2&limit=20",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","feed"],
+              "query": [
+                { "key": "page",  "value": "2" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Feed — wrong user ID (expect 403)",
+          "request": {
+            "method": "GET",
+            "description": "Attempt to fetch another user's feed using your own token. The URL id does not match the JWT — expects 403 Forbidden.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/feed",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","feed"]
+            }
+          }
+        },
+        {
+          "name": "Get Followers List",
+          "request": {
+            "method": "GET",
+            "description": "Returns users following {{targetUserId}}, sorted by follow date descending. Requires authentication. Each entry: followId, followedAt, user { id, username, avatarUrl }.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow/followers",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow","followers"]
+            }
+          }
+        },
+        {
+          "name": "Remove a Follower",
+          "request": {
+            "method": "DELETE",
+            "description": "Remove a follower from your own followers list. URL id must equal {{userId}} (your own ID) — returns 403 otherwise. Provide the ID of the follower to remove in the body.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}/follow/followers",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{userId}}","follow","followers"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"followerId\": 2\n}" }
+          }
+        },
+        {
+          "name": "Remove a Follower — wrong URL id (expect 403)",
+          "request": {
+            "method": "DELETE",
+            "description": "Attempt to remove a follower from another user's list. URL id is {{targetUserId}}, not your own — expects 403 Forbidden.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type",   "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow/followers",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow","followers"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"followerId\": 1\n}" }
+          }
+        },
+        {
+          "name": "Get Following List",
+          "request": {
+            "method": "GET",
+            "description": "Returns users that {{targetUserId}} is following, sorted by follow date descending. Requires authentication. Each entry: followId, followedAt, user { id, username, avatarUrl }.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow/followings",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow","followings"]
+            }
+          }
+        },
+        {
+          "name": "Get Following List — no token (expect 401)",
+          "request": {
+            "method": "GET",
+            "description": "Attempt to fetch following list without authentication. Expects 401 Unauthorized.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{targetUserId}}/follow/followings",
+              "host": ["{{baseUrl}}"], "path": ["api","users","{{targetUserId}}","follow","followings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI-Powered Enhancements",
+      "description": "",
+      "item": [
+        {
+          "name": "Translate into English",
+          "request": {
+            "method": "POST",
+            "description": "Translate text content from another language into English.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/posts/translate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"content to translate\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Summarize content",
+          "request": {
+            "method": "POST",
+            "description": "Produce an AI summary of text content.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/posts/summarize",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"content to summarize\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

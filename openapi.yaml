@@ -1,0 +1,1324 @@
+openapi: 3.0.3
+info:
+  title: Sports Forum API
+  description: Postman collection for SportsDeck backend
+  contact: {}
+  version: 1.0.0
+servers:
+- url: http://localhost:3000
+tags:
+- name: Threads
+  description: "Endpoints for creating, retrieving, searching, editing, and deleting forum threads."
+- name: Posts
+  description: "Endpoints for creating, retrieving, searching, editing, and deleting forum posts."
+- name: Polls
+  description: "Endpoints for creating, retrieving, searching, editing, and deleting polls."
+- name: Reports
+  description: Endpoints for reporting inapproriate content
+- name: Admin Moderation
+  description: Endpoints for allowing admins to moderate the forums
+- name: Appeals
+  description: "Endpoints related to ban appeals. Users may submit appeals when banned, and administrators review, approve, or reject them"
+- name: User Content
+  description: "Endpoints to fetch all posts, replies, and polls of a specific user."
+- name: Accounts
+  description: "Authentication endpoints: register, login, logout, token refresh, OAuth (Google/GitHub), and profile management. The Login request automatically saves accessToken and refreshToken to collection variables — all subsequent authenticated requests use {{accessToken}} without manual copy-paste."
+- name: Matches
+  description: Endpoints to fetch match data and team standings.
+- name: Social & Community
+  description: "Public user profiles, activity charts, follow/unfollow, personalized feed, and followers/following management. Authenticated requests use {{accessToken}} (auto-set by Login). {{targetUserId}} = the other user you interact with; {{userId}} = your own ID."
+- name: AI-Powered Enhancements
+paths:
+  /api/threads:
+    get:
+      tags:
+      - Threads
+      summary: List all threads
+      description: Returns all non-hidden threads and their and the posts directly connected to them use teamId=null to get all general threads
+      operationId: listAllThreads
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          example: ADMIN
+      - name: title
+        in: query
+        required: false
+        schema:
+          type: string
+          example: Bad
+      - name: authorId
+        in: query
+        required: false
+        schema:
+          type: string
+          example: "1"
+      - name: tag
+        in: query
+        required: false
+        schema:
+          type: string
+          example: test
+      responses:
+        "200":
+          description: ""
+    post:
+      tags:
+      - Threads
+      summary: Create general thread
+      description: Create a thread in the general forum (not tied to team or match)
+      operationId: createGeneralThread
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/api_threads_body"
+            examples:
+              Create general thread:
+                value:
+                  authorId: 1
+                  content: See if bad gets
+                  tags:
+                  - test
+                  title: test Automod thread
+              Create match thread:
+                value:
+                  authorId: 1
+                  content: Predictions and commentary for the match
+                  matchId: 1
+                  tags:
+                  - match
+                  - discussion
+                  title: Match Thread
+              Create team thread:
+                value:
+                  authorId: 1
+                  content: Discussing strategy for the upcoming match
+                  tags:
+                  - strategy
+                  - team
+                  teamId: 2
+                  title: Team Discussion Thread
+      responses:
+        "200":
+          description: ""
+  /api/threads/19:
+    get:
+      tags:
+      - Threads
+      summary: Get thread by ID
+      description: Attempt to view a non-hidden thread with a specific id
+      operationId: getThreadById
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          example: ADMIN
+      responses:
+        "200":
+          description: ""
+    delete:
+      tags:
+      - Threads
+      summary: Delete thread
+      description: "soft-delets a thread, causing it to be hidden, needs admin status"
+      operationId: deleteThread
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/threads_19_body"
+            examples:
+              Delete thread:
+                value:
+                  authorId: 3
+      responses:
+        "200":
+          description: ""
+  /api/threads/18:
+    patch:
+      tags:
+      - Threads
+      summary: Edit thread
+      description: "Edit the content of a thread, requires ownership/admin status"
+      operationId: editThread
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/threads_18_body"
+            examples:
+              Edit thread:
+                value:
+                  authorId: 1
+                  title: Testing edit system thread
+      responses:
+        "200":
+          description: ""
+  /api/matches/{matchId}/thread:
+    post:
+      tags:
+      - Threads
+      summary: Auto-create match thread
+      description: "Automatically creates a discussion thread for a specific match, including the initial post content."
+      operationId: autoCreateMatchThread
+      parameters:
+      - name: matchId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/matchId_thread_body"
+            examples:
+              Auto-create match thread:
+                value:
+                  initialPostContent: Welcome to the discussion for this match!
+                  title: New Discussion for Match 1
+      responses:
+        "200":
+          description: ""
+  /api/threads/19/hard:
+    delete:
+      tags:
+      - Threads
+      summary: Hard delete thread
+      description: Remove a thread from the database requires ownership/admin status
+      operationId: hardDeleteThread
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/19_hard_body"
+            examples:
+              Hard delete thread:
+                value:
+                  authorId: 3
+      responses:
+        "200":
+          description: ""
+  /api/threads/13/posts:
+    post:
+      tags:
+      - Posts
+      summary: Create post in thread
+      description: Create a new post in a given thread
+      operationId: createPostInThread
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/13_posts_body"
+            examples:
+              Create post in thread:
+                value:
+                  authorId: 1
+                  content: This is a reply to the poll thread
+      responses:
+        "200":
+          description: ""
+  /api/threads/19/posts:
+    post:
+      tags:
+      - Posts
+      summary: Create reply to post
+      description: Create a post that responds to another thread
+      operationId: createReplyToPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/19_posts_body"
+            examples:
+              Create reply to post:
+                value:
+                  authorId: 1
+                  content: Mod Reply to a post in the thread
+                  parentId: 31
+      responses:
+        "200":
+          description: ""
+  /api/posts/19/replies:
+    get:
+      tags:
+      - Posts
+      summary: Get replies to post
+      description: Get all the replies to a specific post
+      operationId: getRepliesToPost
+      responses:
+        "200":
+          description: ""
+  /api/posts/{postId}/versions:
+    get:
+      tags:
+      - Posts
+      summary: Get all versions of a post
+      description: Fetch all historical versions of a specific post.
+      operationId: getAllVersionsOfAPost
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: ""
+  /api/posts/30:
+    patch:
+      tags:
+      - Posts
+      summary: Edit post
+      description: "Edits the content of a post, needs ownership/admin status"
+      operationId: editPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/posts_30_body"
+            examples:
+              Edit post:
+                value:
+                  authorId: 1
+                  content: TESTING UPDATE OF POST
+      responses:
+        "200":
+          description: ""
+  /api/posts/14:
+    delete:
+      tags:
+      - Posts
+      summary: Delete post
+      description: "Soft-delete a post hiding it, requires admin status"
+      operationId: deletePost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/posts_14_body"
+            examples:
+              Delete post:
+                value:
+                  authorId: 3
+      responses:
+        "200":
+          description: ""
+  /api/posts/35/hard:
+    delete:
+      tags:
+      - Posts
+      summary: Hard delete post
+      description: "Remove post from database, requires ownership/admin status"
+      operationId: hardDeletePost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/35_hard_body"
+            examples:
+              Hard delete post:
+                value:
+                  authorId: 3
+      responses:
+        "200":
+          description: ""
+  /api/threads/30/polls:
+    post:
+      tags:
+      - Polls
+      summary: Create poll
+      description: "Create a poll on a specific post, poll creator must own that post"
+      operationId: createPoll
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          example: ADMIN
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/30_polls_body"
+            examples:
+              Create poll:
+                value:
+                  authorId: 1
+                  deadline: 2027-03-15T23:59:59.000Z
+                  options:
+                  - Player z
+                  - Player x
+                  - Player y
+                  question: test poll
+      responses:
+        "200":
+          description: ""
+  /api/polls/13/vote:
+    post:
+      tags:
+      - Polls
+      summary: Vote in poll
+      description: "Votes in specific poll for specific option, if they already voted in that poll then it changes their answer"
+      operationId: voteInPoll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/13_vote_body"
+            examples:
+              Vote in poll:
+                value:
+                  optionId: 40
+                  userId: 1
+      responses:
+        "200":
+          description: ""
+  /api/polls/13/results:
+    get:
+      tags:
+      - Polls
+      summary: Get poll results
+      description: "Get the current results of a poll and their last choice, if they participated in that poll"
+      operationId: getPollResults
+      parameters:
+      - name: userId
+        in: query
+        required: false
+        schema:
+          type: string
+          example: "3"
+      responses:
+        "200":
+          description: ""
+  /api/polls/{pollId}:
+    delete:
+      tags:
+      - Polls
+      summary: Delete Poll
+      description: Soft deletes a poll. The poll remains in the database but is marked as hidden.
+      operationId: deletePoll
+      parameters:
+      - name: pollId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            examples:
+              Delete Poll:
+                value: |-
+                  {
+                    "authorId": {{authorId}}
+                  }
+      responses:
+        "200":
+          description: ""
+  /api/polls/{pollId}/hard:
+    delete:
+      tags:
+      - Polls
+      summary: Hard Delete Poll
+      description: Hard deletes a poll. The poll and all associated votes are permanently removed.
+      operationId: hardDeletePoll
+      parameters:
+      - name: pollId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          text/plain:
+            examples:
+              Hard Delete Poll:
+                value: |-
+                  {
+                    "authorId": {{authorId}}
+                  }
+      responses:
+        "200":
+          description: ""
+  /api/reports:
+    post:
+      tags:
+      - Reports
+      summary: Report post
+      description: Create a report for a specific post
+      operationId: reportPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/api_reports_body"
+            examples:
+              Report post:
+                value:
+                  postId: 29
+                  reason: Inappropriate language
+                  reporterId: 2
+              Report thread:
+                value:
+                  reason: Spam content
+                  reporterId: 3
+                  threadId: 24
+      responses:
+        "200":
+          description: ""
+  /api/admin/reports/queue:
+    get:
+      tags:
+      - Admin Moderation
+      summary: Get report queue
+      description: Gets a queue of all pending reports sorted by sorted by AI-generated verdicts and the number of user reports
+      operationId: getReportQueue
+      responses:
+        "200":
+          description: ""
+  /api/admin/reports/12/approve:
+    patch:
+      tags:
+      - Admin Moderation
+      summary: Approve report
+      description: Approve a report and soft-delete content that was reported
+      operationId: approveReport
+      responses:
+        "200":
+          description: ""
+  /api/admin/reports/99/dismiss:
+    patch:
+      tags:
+      - Admin Moderation
+      summary: Dismiss report
+      description: Dismiss a report removing it from pending queue
+      operationId: dismissReport
+      responses:
+        "200":
+          description: ""
+  /api/admin/reports/dismiss-all:
+    patch:
+      tags:
+      - Admin Moderation
+      summary: Dismiss all reports for a post
+      description: "Dismiss all pending reports associated with a specific post. Replace {{postId}} with the post's ID"
+      operationId: dismissAllReportsForAPost
+      parameters:
+      - name: postId
+        in: query
+        required: false
+        schema:
+          type: string
+          example: "{{postId}}"
+      - name: threadId
+        in: query
+        required: false
+        schema:
+          type: string
+          example: "{{threadId}}"
+      responses:
+        "200":
+          description: ""
+  /api/admin/reports/user/1:
+    get:
+      tags:
+      - Admin Moderation
+      summary: Get all reports for a user
+      description: "Retrieve all reports submitted against content created by a specific user. Replace {{userId}} with the user's ID"
+      operationId: getAllReportsForAUser
+      responses:
+        "200":
+          description: ""
+  /api/admin/users/2/ban:
+    patch:
+      tags:
+      - Admin Moderation
+      summary: Ban user
+      description: Ban a user preventing them from taking most actions and removing their admin status if they had it
+      operationId: banUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/2_ban_body"
+            examples:
+              Ban user:
+                value:
+                  adminId: 3
+                  reason: Spamming inappropriate content
+      responses:
+        "200":
+          description: ""
+  /api/admin/users/2/unban:
+    patch:
+      tags:
+      - Admin Moderation
+      summary: Unban user
+      description: Remove the ban on a user allowing them to create posts and threads again
+      operationId: unbanUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/2_unban_body"
+            examples:
+              Unban user:
+                value:
+                  adminId: 3
+      responses:
+        "200":
+          description: ""
+  /api/users/1/appeals:
+    post:
+      tags:
+      - Appeals
+      summary: Submit Ban Appeal
+      description: Allows a banned user to submit an appeal requesting their ban be reviewed by administrators
+      operationId: submitBanAppeal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/1_appeals_body"
+            examples:
+              Submit Ban Appeal:
+                value:
+                  reason: I believe my ban was a misunderstanding. Please review.
+      responses:
+        "200":
+          description: ""
+  /api/admin/appeals/pending:
+    get:
+      tags:
+      - Appeals
+      summary: Get Pending Appeals
+      description: Returns all appeals awaiting administrative review
+      operationId: getPendingAppeals
+      responses:
+        "200":
+          description: ""
+  /api/admin/appeals/all:
+    get:
+      tags:
+      - Appeals
+      summary: Get All Appeals
+      description: "Returns all appeals including pending, approved, and rejected ones"
+      operationId: getAllAppeals
+      responses:
+        "200":
+          description: ""
+  /api/admin/appeals/{appealId}:
+    patch:
+      tags:
+      - Appeals
+      summary: Approve Appeal
+      description: Approves an appeal and removes the user's ban
+      operationId: approveAppeal
+      parameters:
+      - name: appealId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/appeals_appealId_body"
+            examples:
+              Approve Appeal:
+                value:
+                  action: approve
+                  adminReason: "After review, user ban was unjustified."
+              Reject Appeal:
+                value:
+                  action: reject
+                  adminReason: User repeatedly violated community rules.
+      responses:
+        "200":
+          description: ""
+  /api/users/1/posts:
+    get:
+      tags:
+      - User Content
+      summary: Get all user posts
+      description: Fetch all posts created by a specific user. Admins can view all posts including hidden ones.
+      operationId: getAllUserPosts
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          example: ADMIN
+      responses:
+        "200":
+          description: ""
+  /api/users/1/replies:
+    get:
+      tags:
+      - User Content
+      summary: Get all user replies
+      description: Fetch all replies (posts with parentId) made by a specific user.
+      operationId: getAllUserReplies
+      responses:
+        "200":
+          description: ""
+  /api/users/1/polls:
+    get:
+      tags:
+      - User Content
+      summary: Get all user polls
+      description: Fetch all polls created by a specific user. Hidden polls may be filtered depending on role.
+      operationId: getAllUserPolls
+      responses:
+        "200":
+          description: ""
+  /api/auth/register:
+    post:
+      tags:
+      - Accounts
+      summary: Register
+      description: "Create a new local account with username, email, and password. Returns a success message on 200."
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_register_body"
+            examples:
+              Register:
+                value:
+                  email: testuser@example.com
+                  password: Password123
+                  username: testuser
+      responses:
+        "200":
+          description: ""
+  /api/auth/login:
+    post:
+      tags:
+      - Accounts
+      summary: Login
+      description: Log in with email and password. On success (200) the Tests script automatically stores accessToken and refreshToken into collection variables for use by all other requests.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_login_body"
+            examples:
+              Login:
+                value:
+                  email: testuser@example.com
+                  password: Password123
+              Login — OAuth-only account (expect 401):
+                value:
+                  email: oauthonly@gmail.com
+                  password: anything
+              Login — wrong password (expect 401):
+                value:
+                  email: testuser@example.com
+                  password: WrongPassword
+      responses:
+        "200":
+          description: ""
+  /api/auth/refresh:
+    post:
+      tags:
+      - Accounts
+      summary: Refresh Token
+      description: "Exchange {{refreshToken}} for a new access token (1 h). The Tests script automatically updates {{accessToken}} on success."
+      operationId: refreshToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_refresh_body"
+            examples:
+              Refresh Token:
+                value:
+                  refreshToken: "{{refreshToken}}"
+      responses:
+        "200":
+          description: ""
+  /api/auth/logout:
+    post:
+      tags:
+      - Accounts
+      summary: Logout
+      description: "Invalidate {{refreshToken}}, ending the session. The refresh token is deleted from the database."
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_logout_body"
+            examples:
+              Logout:
+                value:
+                  refreshToken: "{{refreshToken}}"
+      responses:
+        "200":
+          description: ""
+  /api/auth/google:
+    get:
+      tags:
+      - Accounts
+      summary: Google OAuth — Initiate (open in browser)
+      description: "Initiates the Google OAuth 2.0 flow. Open this URL in a browser — it redirects to Google's consent screen. After approval, the server exchanges the code for tokens and redirects the browser to the frontend with accessToken and refreshToken in the query string."
+      operationId: googleOauthInitiateOpenInBrowser
+      parameters:
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+          example: fakecode
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          example: invalidstate
+      responses:
+        "200":
+          description: ""
+  /api/auth/github:
+    get:
+      tags:
+      - Accounts
+      summary: GitHub OAuth — Initiate (open in browser)
+      description: Initiates the GitHub OAuth flow. Open this URL in a browser — it redirects to GitHub's authorization page. After approval the server exchanges the code for tokens and redirects to the frontend.
+      operationId: githubOauthInitiateOpenInBrowser
+      parameters:
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+          example: fakecode
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          example: invalidstate
+      responses:
+        "200":
+          description: ""
+  /api/auth/profile:
+    get:
+      tags:
+      - Accounts
+      summary: Get My Profile
+      description: "Returns the authenticated user's profile: id, email, username, avatarUrl, favoriteTeamId. Uses {{accessToken}} set by Login."
+      operationId: getMyProfile
+      responses:
+        "200":
+          description: ""
+    put:
+      tags:
+      - Accounts
+      summary: Update My Profile — username
+      description: Update only the username. All fields are optional — only provided fields are changed.
+      operationId: updateMyProfileUsername
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/auth_profile_body"
+            examples:
+              Update My Profile — all fields:
+                value:
+                  avatarUrl: https://example.com/new-avatar.png
+                  favoriteTeamId: 1
+                  username: allupdated
+              Update My Profile — avatarUrl:
+                value:
+                  avatarUrl: https://example.com/avatar.png
+              Update My Profile — favoriteTeamId:
+                value:
+                  favoriteTeamId: 1
+              Update My Profile — invalid favoriteTeamId type (expect 400):
+                value:
+                  favoriteTeamId: arsenal
+              Update My Profile — no token (expect 401):
+                value:
+                  username: hacker
+              Update My Profile — non-existent team (expect 404):
+                value:
+                  favoriteTeamId: 999999
+              Update My Profile — username:
+                value:
+                  username: newusername
+      responses:
+        "200":
+          description: ""
+  /api/matches:
+    get:
+      tags:
+      - Matches
+      summary: Get recent and upcoming match data
+      description: Returns recent and upcoming matches by default.
+      operationId: getRecentAndUpcomingMatchData
+      parameters:
+      - name: matchday
+        in: query
+        required: false
+        schema:
+          type: string
+          example: "29"
+      - name: season
+        in: query
+        required: false
+        schema:
+          type: string
+          example: "2025"
+      responses:
+        "200":
+          description: ""
+  /api/standings:
+    get:
+      tags:
+      - Matches
+      summary: Get standings table
+      description: Returns the current team standings table.
+      operationId: getStandingsTable
+      responses:
+        "200":
+          description: ""
+  /api/users/2/profile:
+    get:
+      tags:
+      - Social & Community
+      summary: Get User Public Profile
+      description: "Returns a public profile for any user: username, avatarUrl, favoriteTeam, follower/following counts, latest 10 threads, latest 20 posts, and latest 20 replies. No authentication required — accessible by visitors."
+      operationId: getUserPublicProfile
+      responses:
+        "200":
+          description: ""
+  /api/users/2/activity:
+    get:
+      tags:
+      - Social & Community
+      summary: Get User Activity Chart — custom range
+      description: "Returns a day-by-day activity breakdown (posts, replies, total) for a given date range. No authentication required. Each day includes: date, posts count, replies count, total count."
+      operationId: getUserActivityChartCustomRange
+      parameters:
+      - name: from
+        in: query
+        description: Start date YYYY-MM-DD
+        required: false
+        schema:
+          type: string
+          example: 2025-01-01
+      - name: to
+        in: query
+        description: End date YYYY-MM-DD
+        required: false
+        schema:
+          type: string
+          example: 2025-12-31
+      responses:
+        "200":
+          description: ""
+  /api/users/2/follow:
+    post:
+      tags:
+      - Social & Community
+      summary: Follow User
+      description: "Follow the user identified by {{targetUserId}}. Requires authentication. Returns 201 on success, 409 if already following, 400 if attempting to follow yourself."
+      operationId: followUser
+      responses:
+        "200":
+          description: ""
+    delete:
+      tags:
+      - Social & Community
+      summary: Unfollow User
+      description: "Unfollow the user identified by {{targetUserId}}. Requires authentication. Returns 404 if you are not currently following that user."
+      operationId: unfollowUser
+      responses:
+        "200":
+          description: ""
+  /api/users/1/follow:
+    post:
+      tags:
+      - Social & Community
+      summary: Follow User — self follow (expect 400)
+      description: "Attempt to follow your own account. Expects 400. Uses {{userId}} as the target to trigger the self-follow guard."
+      operationId: followUserSelfFollowExpect400
+      responses:
+        "200":
+          description: ""
+  /api/users/1/feed:
+    get:
+      tags:
+      - Social & Community
+      summary: Get My Feed
+      description: "Returns the personalized feed for the authenticated user. The URL id must match the JWT user (returns 403 otherwise). Feed contains: grouped posts/replies from followed users (by thread), grouped replies to the user's own posts (by post), plus favourite-team threads and recent match scores."
+      operationId: getMyFeed
+      parameters:
+      - name: page
+        in: query
+        description: Page number (1-based)
+        required: false
+        schema:
+          type: string
+          example: "1"
+      - name: limit
+        in: query
+        description: Items per page (max 50)
+        required: false
+        schema:
+          type: string
+          example: "20"
+      responses:
+        "200":
+          description: ""
+  /api/users/2/feed:
+    get:
+      tags:
+      - Social & Community
+      summary: Get My Feed — wrong user ID (expect 403)
+      description: Attempt to fetch another user's feed using your own token. The URL id does not match the JWT — expects 403 Forbidden.
+      operationId: getMyFeedWrongUserIdExpect403
+      responses:
+        "200":
+          description: ""
+  /api/users/2/follow/followers:
+    get:
+      tags:
+      - Social & Community
+      summary: Get Followers List
+      description: "Returns users following {{targetUserId}}, sorted by follow date descending. Requires authentication. Each entry: followId, followedAt, user { id, username, avatarUrl }."
+      operationId: getFollowersList
+      responses:
+        "200":
+          description: ""
+    delete:
+      tags:
+      - Social & Community
+      summary: Remove a Follower — wrong URL id (expect 403)
+      description: "Attempt to remove a follower from another user's list. URL id is {{targetUserId}}, not your own — expects 403 Forbidden."
+      operationId: removeAFollowerWrongUrlIdExpect403
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/follow_followers_body"
+            examples:
+              Remove a Follower — wrong URL id (expect 403):
+                value:
+                  followerId: 1
+      responses:
+        "200":
+          description: ""
+  /api/users/1/follow/followers:
+    delete:
+      tags:
+      - Social & Community
+      summary: Remove a Follower
+      description: "Remove a follower from your own followers list. URL id must equal {{userId}} (your own ID) — returns 403 otherwise. Provide the ID of the follower to remove in the body."
+      operationId: removeAFollower
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/follow_followers_body_1"
+            examples:
+              Remove a Follower:
+                value:
+                  followerId: 2
+      responses:
+        "200":
+          description: ""
+  /api/users/2/follow/followings:
+    get:
+      tags:
+      - Social & Community
+      summary: Get Following List
+      description: "Returns users that {{targetUserId}} is following, sorted by follow date descending. Requires authentication. Each entry: followId, followedAt, user { id, username, avatarUrl }."
+      operationId: getFollowingList
+      responses:
+        "200":
+          description: ""
+  /api/posts/translate:
+    post:
+      tags:
+      - AI-Powered Enhancements
+      summary: Translate into English
+      description: Translate text content from another language into English.
+      operationId: translateIntoEnglish
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/posts_translate_body"
+            examples:
+              Translate into English:
+                value:
+                  text: content to translate
+      responses:
+        "200":
+          description: ""
+  /api/posts/summarize:
+    post:
+      tags:
+      - AI-Powered Enhancements
+      summary: Summarize content
+      description: Produce an AI summary of text content.
+      operationId: summarizeContent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/posts_summarize_body"
+            examples:
+              Summarize content:
+                value:
+                  text: content to summarize
+      responses:
+        "200":
+          description: ""
+components:
+  schemas:
+    api_threads_body:
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 1
+        content:
+          type: string
+          example: Predictions and commentary for the match
+        matchId:
+          type: number
+          example: 1
+        tags:
+          type: array
+          example:
+          - match
+          - discussion
+          items:
+            type: string
+            example: match
+        title:
+          type: string
+          example: Match Thread
+    threads_19_body:
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 3
+    threads_18_body:
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 1
+        title:
+          type: string
+          example: Testing edit system thread
+    matchId_thread_body:
+      type: object
+      properties:
+        initialPostContent:
+          type: string
+          example: Welcome to the discussion for this match!
+        title:
+          type: string
+          example: New Discussion for Match 1
+    "19_hard_body":
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 3
+    "13_posts_body":
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 1
+        content:
+          type: string
+          example: This is a reply to the poll thread
+    "19_posts_body":
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 1
+        content:
+          type: string
+          example: Mod Reply to a post in the thread
+        parentId:
+          type: number
+          example: 31
+    posts_30_body:
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 1
+        content:
+          type: string
+          example: TESTING UPDATE OF POST
+    posts_14_body:
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 3
+    "35_hard_body":
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 3
+    "30_polls_body":
+      type: object
+      properties:
+        authorId:
+          type: number
+          example: 1
+        deadline:
+          type: string
+          example: 2027-03-15T23:59:59.000Z
+        options:
+          type: array
+          example:
+          - Player z
+          - Player x
+          - Player y
+          items:
+            type: string
+            example: Player z
+        question:
+          type: string
+          example: test poll
+    "13_vote_body":
+      type: object
+      properties:
+        optionId:
+          type: number
+          example: 40
+        userId:
+          type: number
+          example: 1
+    api_reports_body:
+      type: object
+      properties:
+        reason:
+          type: string
+          example: Spam content
+        reporterId:
+          type: number
+          example: 3
+        threadId:
+          type: number
+          example: 24
+    "2_ban_body":
+      type: object
+      properties:
+        adminId:
+          type: number
+          example: 3
+        reason:
+          type: string
+          example: Spamming inappropriate content
+    "2_unban_body":
+      type: object
+      properties:
+        adminId:
+          type: number
+          example: 3
+    "1_appeals_body":
+      type: object
+      properties:
+        reason:
+          type: string
+          example: I believe my ban was a misunderstanding. Please review.
+    appeals_appealId_body:
+      type: object
+      properties:
+        action:
+          type: string
+          example: reject
+        adminReason:
+          type: string
+          example: User repeatedly violated community rules.
+    auth_register_body:
+      type: object
+      properties:
+        email:
+          type: string
+          example: testuser@example.com
+        password:
+          type: string
+          example: Password123
+        username:
+          type: string
+          example: testuser
+    auth_login_body:
+      type: object
+      properties:
+        email:
+          type: string
+          example: oauthonly@gmail.com
+        password:
+          type: string
+          example: anything
+    auth_refresh_body:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          example: "{{refreshToken}}"
+    auth_logout_body:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          example: "{{refreshToken}}"
+    auth_profile_body:
+      type: object
+      properties:
+        username:
+          type: string
+          example: hacker
+    follow_followers_body:
+      type: object
+      properties:
+        followerId:
+          type: number
+          example: 1
+    follow_followers_body_1:
+      type: object
+      properties:
+        followerId:
+          type: number
+          example: 2
+    posts_translate_body:
+      type: object
+      properties:
+        text:
+          type: string
+          example: content to translate
+    posts_summarize_body:
+      type: object
+      properties:
+        text:
+          type: string
+          example: content to summarize
